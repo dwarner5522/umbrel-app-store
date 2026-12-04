@@ -7,7 +7,7 @@ services:
       APP_PORT: 3000
 
   app:
-    image: ghcr.io/dwarner5522/umbrel-verus-datum:v1.2.0-4@sha256:4df2df9a90c3e810753513d1dbafce63fd210a8fc92b7c91073b07f94b13dfd1
+    image: ghcr.io/dwarner5522/umbrel-verus-datum:v1.3.0-1@sha256:af3919dbc332b68e0d06c09c413668780099a234f3295d799afc24bf9b32cba3
     user: "1000:1000"
     init: true
     restart: on-failure

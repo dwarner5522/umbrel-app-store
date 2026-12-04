@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: verus-coin
 name: Verus Datum
-version: "1.2.0-4"
+version: "1.3.0-1"
 tagline: Solo mine Verus with your own miners and node
 description: >-
   Run your own stratum server for solo mining Verus (VRSC). Point your VerusHash miners at your Umbrel and they mine on block templates built by your own Verus Node.
@@ -32,15 +32,14 @@ description: >-
 
   This is a community package and is not maintained by the Verus Coin Foundation. The stratum server is based on s-nomp with Verus support from the Verus developers.
 releaseNotes: >-
-  Fixes merge mining: vARRR and vDEX blocks your miners found could be lost.
+  Mandatory update for the new Verus block hash, VerusHash 2.3.
 
 
-  The merge-mined chains hand your node a new block whenever their tip moves, and at least every 30 seconds. Verus Datum passed those updates
-  to miners as jobs that ccminer doesn't switch to until the next VRSC block, so it kept hashing outdated vARRR and vDEX data and your node
-  dropped any vARRR or vDEX block found on it. Updates are now sent as clean jobs, so miners switch right away.
+  Verus v1.3 switched to VerusHash 2.3 on December 4, 2026 at 19:00 UTC. The stratum server now checks shares and blocks with VerusHash 2.3;
+  before this update, every share and block from the new version was rejected.
 
 
-  The merge mining card and the server log also show the difficulty a share needs for the easiest merge-mined chain.
+  Your miners need VerusHash 2.3 too: update ccminer or your other mining software to a release that supports it. Update the Verus Node app to 1.3.0 or later as well.
 developer: dwarner5522
 website: https://verus.io
 dependencies:
