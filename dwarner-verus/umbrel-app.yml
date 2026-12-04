@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: verus-coin
 name: Verus Node
-version: "1.2.18-7"
+version: "1.3.0-1"
 tagline: Run your personal Verus node, Electrum server and PBaaS chains
 description: >-
   Run your own Verus (VRSC) full node, powered by the official Verus daemon (verusd). Independently store and validate every Verus block and transaction,
@@ -38,21 +38,14 @@ description: >-
   This is a community package and is not maintained by the Verus Coin Foundation. It runs the unmodified official verusd release,
   and ElectrumX with Verus support from the Verus developers.
 releaseNotes: >-
-  Fixes for PBaaS chains that keep stopping, such as CHIPS:
+  Mandatory update to the Verus daemon v1.3.0.
 
 
-  - The status now says why a chain's daemon stopped, for example when the Umbrel ran out of memory, instead of showing its last startup line.
-
-  - A chain that keeps failing is restarted less and less often and left stopped after 5 tries, instead of every 15 seconds.
-
-  - CHIPS needs about 12 GB of memory to load its blockchain. It is only started on an Umbrel with at least 13 GB, and the app says so instead of downloading it.
-
-  - New: Remove data deletes the blockchain of a chain that is switched off, to free its disk space (about 38 GB for CHIPS).
-
-  - A chain is only started while at least 1 GB of memory is free.
+  Verus v1.3 switched to a new block hash algorithm (VerusHash 2.3) on December 4, 2026 at 19:00 UTC. Nodes running v1.2.18 or older stop following the
+  Verus chain and every PBaaS chain at that point. This update brings your node, and the PBaaS chains it runs, back onto the network.
 
 
-  The Verus daemon is unchanged (v1.2.18). Your node restarts during the update and keeps its blockchain, wallet and Electrum index.
+  Your node restarts during the update and keeps its blockchain, wallet and Electrum index. It then catches up on the blocks it missed.
 developer: Verus Coin Foundation
 website: https://verus.io
 dependencies: []

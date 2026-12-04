@@ -8,7 +8,7 @@ services:
 
   # verusd and the dashboard
   app:
-    image: ghcr.io/dwarner5522/umbrel-verus:v1.2.18-5@sha256:9241d80cf749b50b8f2c58d4979b6a2bb4e92a5b9b38e08013facc3d28e0fb70
+    image: ghcr.io/dwarner5522/umbrel-verus:v1.3.0-1@sha256:4ec2ec710679101c3482d2fa4fe7dcfc8c20bff539f1a9df2e9d46d21d7643d3
     user: "1000:1000"
     init: true
     restart: on-failure
