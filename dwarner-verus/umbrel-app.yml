@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: verus-coin
 name: Verus Node
-version: "1.3.0-2"
+version: "1.3.0-3"
 tagline: Run your personal Verus node, Electrum server and PBaaS chains
 description: >-
   Run your own Verus (VRSC) full node, powered by the official Verus daemon (verusd). Independently store and validate every Verus block and transaction,
@@ -38,7 +38,16 @@ description: >-
   This is a community package and is not maintained by the Verus Coin Foundation. It runs the unmodified official verusd release,
   and ElectrumX with Verus support from the Verus developers.
 releaseNotes: >-
-  Mandatory update for the new Verus block hash, VerusHash 2.3.
+  Wallets on your local network can now connect to your node.
+
+
+  - verusd accepts RPC connections from your local network (192.168.x.x), so wallets and miners can use the RPC details shown in the app.
+  Before, it only accepted other Umbrel apps. The RPC username and password are still required.
+
+  - The Electrum server can send larger replies (up to 10 MB), so lite wallets can load the history of busy staking and mining addresses.
+
+
+  Includes the 1.3.0 update: mandatory for the new Verus block hash, VerusHash 2.3.
 
 
   Verus v1.3 switched to VerusHash 2.3 on December 4, 2026 at 19:00 UTC. Nodes running v1.2.18 or older stop following the Verus chain
