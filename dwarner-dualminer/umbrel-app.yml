@@ -4,14 +4,15 @@ storage:
   dataRoot: data
 category: mining
 name: Dualminer Control
-version: "1.0.0"
+version: "1.1.0"
 tagline: Switch every Orange Pi 5 miner on your network from one place
 description: >-
-  A central control panel for Orange Pi 5 boards running dualminer, the Monero and Verus dual CPU miner.
+  A central control panel for Orange Pi 5 boards running dualminer, the Monero / Zecnero and Verus dual CPU miner.
 
 
   See every board on your local network with its current mode, hashrates, CPU cores and temperature,
-  and switch one board or all of them at once between mining Monero and Verus together, Monero only, or Verus only. You can also pause them.
+  and switch one board or all of them at once between Monero + Verus, Zecnero + Verus, Monero only, Zecnero only, or Verus only. You can also pause them.
+  Boards on an older dualminer, or without a Zecnero pool set, only offer the modes they can run.
 
 
   Each board needs dualminer running with remote control enabled: add a "remote" block with a shared token to its config.json,
@@ -20,7 +21,10 @@ description: >-
 
   The app talks to the boards over plain HTTP on port 8377 on your local network, protected by the token. Do not forward that port on your router.
   Give the boards fixed IP addresses so they stay in the list.
-releaseNotes: ""
+releaseNotes: >-
+  Adds Zecnero: two new modes (Zecnero + Verus, and Zecnero only), a Zecnero hashrate on each board and in the totals,
+  and a fourth stat on the home screen widget. Boards need the Zecnero update of dualminer for the new modes;
+  boards on older versions keep working with the modes they have.
 developer: dwarner5522
 website: https://github.com/dwarner5522/dual-cpu-miner-orangepi5
 dependencies: []
@@ -34,12 +38,12 @@ defaultUsername: ""
 defaultPassword: ""
 widgets:
   - id: "stats"
-    type: "three-stats"
+    type: "four-stats"
     refresh: "10s"
     endpoint: "app:8080/api/widget/stats"
     link: ""
     example:
-      type: "three-stats"
+      type: "four-stats"
       link: ""
       items:
         - title: "Miners"
@@ -47,6 +51,9 @@ widgets:
           subtext: "online"
         - title: "Monero"
           text: "11.2"
+          subtext: "kH/s"
+        - title: "Zecnero"
+          text: "5.6"
           subtext: "kH/s"
         - title: "Verus"
           text: "14.8"

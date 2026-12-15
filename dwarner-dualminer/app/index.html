@@ -7,13 +7,13 @@
 <style>
   :root {
     --bg: #f4f5f7; --panel: #ffffff; --line: #dfe2e7; --text: #14171c; --muted: #646b76;
-    --accent: #14171c; --on-accent: #ffffff; --monero: #d9530f; --verus: #2a5bd0;
+    --accent: #14171c; --on-accent: #ffffff; --monero: #d9530f; --zecnero: #a8780a; --verus: #2a5bd0;
     --ok: #1f9d55; --bad: #c8372d; --warn-bg: #fff4d6; --warn-text: #6b4e00;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0f1114; --panel: #181b20; --line: #2a2f37; --text: #e8eaed; --muted: #949ba6;
-      --accent: #e8eaed; --on-accent: #14171c; --monero: #ff8a4c; --verus: #7aa2ff;
+      --accent: #e8eaed; --on-accent: #14171c; --monero: #ff8a4c; --zecnero: #f2c14e; --verus: #7aa2ff;
       --ok: #3ccf7e; --bad: #ff6b60; --warn-bg: #3a2f10; --warn-text: #f3d68a;
     }
   }
@@ -29,23 +29,28 @@
   .stats { display: flex; gap: 28px; flex-wrap: wrap; }
   .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 650; }
   .stat span { color: var(--muted); font-size: 13px; }
-  .stat.monero b { color: var(--monero); } .stat.verus b { color: var(--verus); }
+  .stat.monero b { color: var(--monero); } .stat.zecnero b { color: var(--zecnero); }
+  .stat.verus b { color: var(--verus); }
 
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
   .all { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
   .all h2 { margin: 0; }
 
-  .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line);
-         border-radius: 9px; overflow: hidden; }
-  .seg button { border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--text);
+  .seg { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--line);
+         border-radius: 9px; overflow: hidden; gap: 1px; background: var(--line); }
+  .seg button { border: 0; background: var(--panel); color: var(--text);
                 font: inherit; font-weight: 550; padding: 9px 6px; cursor: pointer; white-space: nowrap; }
-  .seg button:first-child { border-left: 0; }
-  .seg button:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .card .seg { grid-template-columns: repeat(3, 1fr); }
+  .card .seg button { font-size: 14px; padding: 8px 4px; }
+  .seg button:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 8%, var(--panel)); }
   .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .seg button:disabled { opacity: 0.45; cursor: default; }
   .seg button:focus-visible, .btn:focus-visible, input:focus-visible, .remove:focus-visible {
     outline: 2px solid var(--verus); outline-offset: -2px; }
-  .all .seg { flex: 1 1 420px; }
+  .all .seg { flex: 1 1 640px; }
+  .seg { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .card .seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 720px) { .all .seg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
   .card header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -59,12 +64,13 @@
   .remove { border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1;
             cursor: pointer; padding: 4px 6px; border-radius: 6px; }
   .remove:hover { color: var(--bad); }
-  .coins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; }
-  .coin { border-left: 3px solid var(--line); padding-left: 10px; }
-  .coin.monero.active { border-color: var(--monero); } .coin.verus.active { border-color: var(--verus); }
+  .coins { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; margin: 14px 0 0; }
+  .coin { border-left: 3px solid var(--line); padding-left: 10px; min-width: 0; }
+  .coin.monero.active { border-color: var(--monero); } .coin.zecnero.active { border-color: var(--zecnero); }
+  .coin.verus.active { border-color: var(--verus); }
   .coin dt { font-size: 13px; color: var(--muted); }
   .coin dd { margin: 0; }
-  .coin .rate { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .coin .rate { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .coin:not(.active) .rate { color: var(--muted); font-weight: 500; }
   .coin .cores { font-size: 13px; color: var(--muted); }
   .err { margin: 14px 0 0; color: var(--bad); }
@@ -94,6 +100,7 @@
     <div class="stats">
       <div class="stat"><b id="s-online">–</b><span>miners online</span></div>
       <div class="stat monero"><b id="s-monero">–</b><span>Monero total</span></div>
+      <div class="stat zecnero"><b id="s-zecnero">–</b><span>Zecnero total</span></div>
       <div class="stat verus"><b id="s-verus">–</b><span>Verus total</span></div>
     </div>
   </div>
@@ -137,7 +144,13 @@
 <div id="toast" role="status"></div>
 
 <script>
-const MODES = [["both", "Both"], ["monero", "Monero only"], ["verus", "Verus only"], ["off", "Pause"]];
+// [mode, label, short label for the board cards]
+const MODES = [
+  ["both", "Monero + Verus", "XMR + VRSC"], ["zecnero+verus", "Zecnero + Verus", "ZMR + VRSC"],
+  ["monero", "Monero", "Monero"], ["zecnero", "Zecnero", "Zecnero"],
+  ["verus", "Verus", "Verus"], ["off", "Pause", "Pause"],
+];
+const COINS = [["monero", "Monero"], ["zecnero", "Zecnero"], ["verus", "Verus"]];
 const $ = (id) => document.getElementById(id);
 const busy = new Set();
 let allBusy = false;
@@ -191,16 +204,20 @@ function fmtCores(cores) {
   return out.join(", ");
 }
 
-function segButtons(current, disabled, onPick, short) {
-  return MODES.map(([mode, label]) =>
-    h("button", { type: "button", "aria-pressed": String(mode === current), disabled, title: label,
-                  onclick: () => onPick(mode) }, short ? label.replace(" only", "") : label));
+// offered: the modes that can be picked (null: all of them)
+function segButtons(current, disabled, onPick, short, offered) {
+  return MODES.map(([mode, label, shortLabel]) => {
+    const can = !offered || offered.includes(mode);
+    const title = can ? label : `${label}: not available on this board (update dualminer, or set its Zecnero pool and wallet)`;
+    return h("button", { type: "button", "aria-pressed": String(mode === current), disabled: disabled || !can,
+                         title, onclick: () => onPick(mode) }, short ? shortLabel : label);
+  });
 }
 
 function coinBox(key, label, coin) {
   const active = coin && coin.running;
   let rate = "stopped";
-  if (active) rate = key === "monero" && coin.hashrate === 0 ? "warming up" : fmtRate(coin.hashrate);
+  if (active) rate = key !== "verus" && coin.hashrate === 0 ? "warming up" : fmtRate(coin.hashrate);
   return h("div", { class: `coin ${key}${active ? " active" : ""}` },
     h("dt", {}, label),
     h("dd", { class: "rate" }, rate),
@@ -217,10 +234,12 @@ function card(m) {
       h("button", { class: "remove", type: "button", title: "Remove from panel", "aria-label": `Remove ${address}`,
                     onclick: () => removeMiner(m) }, "×")),
     h("div", { class: "seg" }, ...segButtons(m.online ? m.mode : null, !m.online || allBusy || busy.has(m.id),
-                                             (mode) => setMode(mode, [m.id]), true)));
+                                             (mode) => setMode(mode, [m.id]), true, m.online ? m.modes : null)));
   if (m.online) {
+    // older boards report no Zecnero: leave its column out
     el.append(h("dl", { class: "coins" },
-      coinBox("monero", "Monero", m.coins.monero), coinBox("verus", "Verus", m.coins.verus)));
+      ...COINS.filter(([key]) => key !== "zecnero" || key in m.coins)
+              .map(([key, label]) => coinBox(key, label, m.coins[key]))));
   } else {
     el.append(h("p", { class: "err" }, m.error === "offline" ? "Not reachable" : `Error: ${m.error}`));
   }
@@ -233,13 +252,17 @@ function render() {
   const sum = (key) => online.reduce((t, m) => t + ((m.coins[key] && m.coins[key].hashrate) || 0), 0);
   $("s-online").textContent = `${online.length} / ${miners.length}`;
   $("s-monero").textContent = fmtRate(sum("monero"));
+  $("s-zecnero").textContent = fmtRate(sum("zecnero"));
   $("s-verus").textContent = fmtRate(sum("verus"));
   $("notice").hidden = last.token_set;
   $("token-hint").textContent = last.token_set ? "A token is saved. Enter a new one to replace it." : "No token saved yet.";
 
   const modes = new Set(online.map((m) => m.mode));
   const common = modes.size === 1 ? [...modes][0] : null;
-  $("all-seg").replaceChildren(...segButtons(common, allBusy || !online.length, (mode) => setMode(mode, null)));
+  // a mode is offered for "all" if at least one online board can run it
+  const offered = [...new Set(online.flatMap((m) => m.modes || []))];
+  $("all-seg").replaceChildren(...segButtons(common, allBusy || !online.length, (mode) => setMode(mode, null),
+                                             false, offered));
 
   if (miners.length) {
     $("grid").replaceChildren(...miners.map(card));
@@ -257,18 +280,29 @@ async function refresh() {
 }
 
 async function setMode(mode, ids) {
-  if (ids) ids.forEach((id) => busy.add(id)); else allBusy = true;
+  const single = ids !== null;
+  let skipped = [];
+  if (!single) {
+    // "all": only the boards that can run this mode (offline ones get a try too)
+    const can = (m) => !m.online || !m.modes || m.modes.includes(mode);
+    ids = last.miners.filter(can).map((m) => m.id);
+    skipped = last.miners.filter((m) => !can(m)).map((m) => m.name || m.host);
+  }
+  if (single) ids.forEach((id) => busy.add(id)); else allBusy = true;
   render();
   try {
-    const { results } = await api("POST", "api/mode", ids ? { mode, ids } : { mode });
+    const { results } = await api("POST", "api/mode", { mode, ids });
     const failed = results.filter((r) => !r.ok);
     const label = MODES.find(([m]) => m === mode)[1];
-    if (failed.length) toast(`${label}: ${failed.map((r) => `${r.host} – ${r.message}`).join("; ")}`);
-    else toast(`${label}: switched ${results.length} miner${results.length === 1 ? "" : "s"}`);
+    const ok = results.length - failed.length;
+    let msg = failed.length ? failed.map((r) => `${r.host} – ${r.message}`).join("; ")
+                            : `switched ${ok} miner${ok === 1 ? "" : "s"}`;
+    if (skipped.length) msg += `; skipped ${skipped.join(", ")} (can't run this mode)`;
+    toast(`${label}: ${msg}`);
   } catch (e) {
     toast(e.message);
   }
-  if (ids) ids.forEach((id) => busy.delete(id)); else allBusy = false;
+  if (single) ids.forEach((id) => busy.delete(id)); else allBusy = false;
   await refresh();
   render();
 }

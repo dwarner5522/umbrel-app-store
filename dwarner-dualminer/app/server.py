@@ -20,7 +20,10 @@ DATA_DIR = os.environ.get("DATA_DIR", os.path.join(HERE, "data"))
 STATE_FILE = os.path.join(DATA_DIR, "panel.json")
 PORT = int(os.environ.get("PORT", 8080))
 DEFAULT_MINER_PORT = 8377
-MODES = ("both", "monero", "verus", "off")
+MODES = ("both", "zecnero+verus", "monero", "zecnero", "verus", "off")
+# what a board on dualminer before Zecnero can do (its /status has no "modes")
+LEGACY_MODES = ["both", "monero", "verus", "off"]
+COINS = (("Monero", "monero"), ("Zecnero", "zecnero"), ("Verus", "verus"))
 HOST_RE = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.\-]{0,251}[A-Za-z0-9])?$")
 MAX_SCAN = 1024
 
@@ -83,7 +86,8 @@ def miner_view(miner, token):
         view["error"] = err
     else:
         view.update(online=True, name=data.get("name"), mode=data.get("mode"),
-                    coins=data.get("coins", {}), temp=data.get("temp"))
+                    coins=data.get("coins", {}), temp=data.get("temp"),
+                    modes=data.get("modes") or LEGACY_MODES)
     return view
 
 
@@ -114,10 +118,10 @@ def api_widget():
         return sum((m["coins"].get(coin) or {}).get("hashrate") or 0 for m in online)
 
     items = [{"title": "Miners", "text": f"{len(online)}/{len(miners)}", "subtext": "online"}]
-    for title, coin in (("Monero", "monero"), ("Verus", "verus")):
+    for title, coin in COINS:
         text, unit = split_rate(total(coin))
         items.append({"title": title, "text": text, "subtext": unit})
-    return {"type": "three-stats", "refresh": "10s", "link": "", "items": items}
+    return {"type": "four-stats", "refresh": "10s", "link": "", "items": items}
 
 
 def parse_port(value):
@@ -174,6 +178,8 @@ def api_mode(body):
 
     def switch(m):
         data, err = call_miner(m["host"], m["port"], "/mode", {"mode": mode}, token, timeout=15)
+        if err and err.startswith("unknown mode"):
+            err = "needs the Zecnero update of dualminer"
         return {"id": m["id"], "host": m["host"], "ok": err is None, "message": err}
 
     return {"results": list(pool.map(switch, miners))}
