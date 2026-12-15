@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: mining
 name: Dualminer Control
-version: "1.1.0"
+version: "1.1.1"
 tagline: Switch every Orange Pi 5 miner on your network from one place
 description: >-
   A central control panel for Orange Pi 5 boards running dualminer, the Monero / Zecnero and Verus dual CPU miner.
@@ -22,9 +22,8 @@ description: >-
   The app talks to the boards over plain HTTP on port 8377 on your local network, protected by the token. Do not forward that port on your router.
   Give the boards fixed IP addresses so they stay in the list.
 releaseNotes: >-
-  Adds Zecnero: two new modes (Zecnero + Verus, and Zecnero only), a Zecnero hashrate on each board and in the totals,
-  and a fourth stat on the home screen widget. Boards need the Zecnero update of dualminer for the new modes;
-  boards on older versions keep working with the modes they have.
+  Fixes the Zecnero update not showing up: 1.1.0 updated the app's version but kept the old panel.
+  This version brings the Zecnero modes, the Zecnero hashrate and the four-stat widget.
 developer: dwarner5522
 website: https://github.com/dwarner5522/dual-cpu-miner-orangepi5
 dependencies: []
