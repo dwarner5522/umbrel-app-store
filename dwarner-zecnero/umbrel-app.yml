@@ -1,0 +1,83 @@
+manifestVersion: 1
+id: dwarner-zecnero
+storage:
+  dataRoot: data
+category: zecnero
+name: Zecnero Node
+version: "1.0.0-1"
+tagline: Run your personal Zecnero node
+description: >-
+  Run your own Zecnero (ZMR) full node, powered by zecnerod. It checks every block and transaction itself,
+  and your wallet, miners and other software can use it instead of a public node that sees your IP address and transactions.
+
+
+  The app shows sync progress, peers, network hashrate and blockchain size, along with the RPC details other software needs.
+
+
+  Desktop wallet: the Zecnero wallet only talks to a node on the same computer or to one with a public HTTPS certificate.
+  The app shows the two commands that connect it to this node through an encrypted SSH tunnel.
+
+
+  Solo mining: install the Zecnero Datum app as well. It is a stratum server that uses this node's block templates.
+
+
+  The RPC port (8732) is protected by a user name and password, but it is plain HTTP. Do not forward it on your router.
+  To accept incoming connections from other Zecnero nodes, forward port 8733 to your Umbrel.
+
+
+  Each zecnerod release stops working by itself at a set block, about 105 days after it came out. The app warns you 45 days ahead; install updates before then.
+
+
+  This is a community package and is not maintained by the Zecnero project. zecnerod is built from the project's source code, without changes.
+releaseNotes: ""
+developer: Zecnero
+website: https://zecnero.org
+dependencies: []
+repo: https://github.com/dwarner5522/umbrel-zecnero
+support: https://github.com/dwarner5522/umbrel-zecnero/issues
+port: 2124
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-zecnero/HEAD/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "5s"
+    endpoint: "app:3000/api/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Connections"
+          text: "16"
+          subtext: "peers"
+        - title: "Mempool"
+          text: "3"
+          subtext: "txs"
+        - title: "Hashrate"
+          text: "4.2"
+          subtext: "MH/s"
+        - title: "Blockchain size"
+          text: "85.0"
+          subtext: "MB"
+  - id: "sync"
+    type: "text-with-progress"
+    refresh: "2s"
+    endpoint: "app:3000/api/widget/sync"
+    link: ""
+    example:
+      type: "text-with-progress"
+      link: ""
+      title: "Blockchain sync"
+      text: "83%"
+      progressLabel: "In progress"
+      progress: 0.83
+backupIgnore:
+  - data/zecnero/state
+  - data/zecnero/non_finalized_state
+  - data/zecnero/network
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store

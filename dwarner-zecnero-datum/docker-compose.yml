@@ -1,0 +1,31 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dwarner-zecnero-datum_app_1
+      APP_PORT: 3000
+
+  app:
+    image: ghcr.io/dwarner5522/umbrel-zecnero-datum:v1.0.0-1@sha256:5303aa56ec13a1f33a166377180d0d20c968026f5e579644bb4fcaa8dce4aa97
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    # this port is exposed for miners connecting to the stratum server
+    ports:
+      - "${APP_ZECNERO_DATUM_STRATUM_PORT}:${APP_ZECNERO_DATUM_STRATUM_PORT}"
+    volumes:
+      - ${APP_DATA_DIR}/data/datum:/data # payout address and the blocks found
+    environment:
+      # ZECNERO NODE (from the Zecnero Node app)
+      NODE_HOST: "dwarner-zecnero_app_1"
+      NODE_RPC_PORT: "${APP_ZECNERO_RPC_PORT}"
+      NODE_RPC_USER: "${APP_ZECNERO_RPC_USER}"
+      NODE_RPC_PASS: "${APP_ZECNERO_RPC_PASS}"
+
+      # STRATUM SERVER
+      STRATUM_PORT: "${APP_ZECNERO_DATUM_STRATUM_PORT}"
+
+      # CONNECTION DETAILS (shown to user in the app)
+      DEVICE_DOMAIN_NAME: "${DEVICE_DOMAIN_NAME}"

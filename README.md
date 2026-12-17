@@ -1,10 +1,12 @@
 # dwarner5522 App Store for umbrelOS
 
-A community app store for [umbrelOS](https://umbrel.com) with seven apps. The first two are listed under **Verus Coin**, the third under **Mining**, the fourth under **Bitcoin**, the fifth under **Developer** and the last two under **Networking**:
+A community app store for [umbrelOS](https://umbrel.com) with nine apps. The first two are listed under **Verus Coin**, the next two under **Zecnero**, then one each under **Mining**, **Bitcoin** and **Developer**, and the last two under **Networking**:
 
 - **Verus Node** (`dwarner-verus`) – a Verus (VRSC) full node running the official `verusd`, together with an Electrum server for lite wallets such as Verus Desktop. One dashboard shows sync progress, peers, the Electrum index and the connection details. It runs two images: [dwarner5522/umbrel-verus](https://github.com/dwarner5522/umbrel-verus) (node and dashboard) and [dwarner5522/umbrel-verus-electrum](https://github.com/dwarner5522/umbrel-verus-electrum) (ElectrumX).
 
 - **Verus Datum** (`dwarner-verus-datum`) – a stratum server for solo mining Verus with your own miners, using block templates from Verus Node. Block rewards are paid straight to the R-address you enter. It requires Verus Node. The image is built from [dwarner5522/umbrel-verus-datum](https://github.com/dwarner5522/umbrel-verus-datum), which runs [verus-datum-cli](https://github.com/dwarner5522/verus-datum-cli).
+- **Zecnero Node** (`dwarner-zecnero`) – a Zecnero (ZMR) full node running `zecnerod`, with a password-protected RPC port for the Zecnero desktop wallet, miners and other software, and a dashboard. The image is built from [dwarner5522/umbrel-zecnero](https://github.com/dwarner5522/umbrel-zecnero), which compiles zecnerod from the [project's source](https://gitlab.com/zecnero/zecnerod).
+- **Zecnero Datum** (`dwarner-zecnero-datum`) – a stratum server for solo mining Zecnero with your own miners, using block templates from Zecnero Node. Block rewards are paid straight to the address you enter. It requires Zecnero Node. The image is built from [dwarner5522/umbrel-zecnero-datum](https://github.com/dwarner5522/umbrel-zecnero-datum).
 - **Dualminer Control** (`dwarner-dualminer`) – a control panel for Orange Pi 5 boards running [dualminer](https://github.com/dwarner5522/dual-cpu-miner-orangepi5), the Monero / Zecnero and Verus dual CPU miner. It shows every board on your network and switches one or all of them between Monero + Verus, Zecnero + Verus, Monero only, Zecnero only or Verus only. It needs neither of the other apps. The panel's code is in this repository, in `dwarner-dualminer/app`, and runs on the stock `python` image.
 - **Core Lightning (blake2b)** (`dwarner-core-lightning`) – a Core Lightning node with BLAKE2b support and its web interface, taken from the [Horizon-btc/Bitcoin-store](https://github.com/Horizon-btc/Bitcoin-store) app with an image that also runs on arm64, such as the Orange Pi 5. It needs Bitcoin Knots (`bitcoin-knots`) or Knots (BLAKE2b) Companion (`paulscode-knots-blake2b`, from [paulscode/umbrel-store](https://github.com/paulscode/umbrel-store)): pick one when you install it, or later in the app's settings. It refuses to connect to Bitcoin Node or any other node, and on Umbrel 0.5.4, which has no node picker, it cannot be installed without Bitcoin Node. It uses the same addresses and ports as Umbrel's own Core Lightning app, so install only one of the two.
 - **Umbrel MCP Server** (`dwarner-mcp`) – an [MCP](https://modelcontextprotocol.io) server for Umbrel 0.5.4, so AI agents such as Claude Code and Claude Desktop can check on the Umbrel and, if you let them, work with it. Each area (Umbrel system, Verus Node, app logs & containers, Bitcoin / Lightning) has one switch for reading and one for making changes, all off at first. Agents connect with an access token shown in the app. Its code is in this repository, in `dwarner-mcp/app`, and runs on the stock `python` image. See [Connecting AI agents](#connecting-ai-agents-with-umbrel-mcp-server).
@@ -28,6 +30,9 @@ The apps are written to work on current umbrelOS and on Umbrel 0.5.4. On 0.5.4 t
 | 27486 | `verusd` RPC, for miners and other software on your network. |
 | 17485 | Electrum server (plain TCP), for lite wallets on your network. Do not forward it. |
 | 9999 | Verus Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
+| 8733 | Zecnero P2P. Forward it on your router to accept incoming peers. |
+| 8732 | Zecnero Node RPC (plain HTTP, needs the user name and password), for wallets, miners and other software on your network. Do not forward it. |
+| 3339 | Zecnero Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
 | 2119 | Umbrel MCP Server's MCP endpoint (plain HTTP, needs the access token), for AI agents on your network. Do not forward it. |
 | 1090 (UDP) | LLARP router node. Forward it on your router so other relays can reach your Umbrel. Not needed in client mode. |
 | 1091 (UDP) | XMR LLARP Snode relay. Forward it on your router. |
@@ -49,6 +54,22 @@ ccminer -a verus -o stratum+tcp://umbrel.local:9999 -u solo.miner1 -p x
 ```
 
 The user name is free text and only tells your miners apart. Rewards always go to the address entered in the app: it asks Verus Node to pay that address and never hands out work that pays anywhere else. Use this node for one payout address only; other mining software asking the same node for work with a different address can get in its way.
+
+## Connect the Zecnero desktop wallet
+
+The Zecnero wallet only accepts a node on the same computer, or an `https://` address with a publicly trusted certificate, so it can't use `umbrel.local` directly. An SSH tunnel solves that and encrypts the connection. Open Zecnero Node on your Umbrel and run the two commands it shows on your computer: one saves the node's login as a cookie file, the other opens the tunnel. Then choose **My own node** in the wallet's node settings, with port 8732 and that cookie file. The tunnel has to stay open while you use the wallet. If a Zecnero node already runs on your computer, port 8732 is taken: use `-L 18732:127.0.0.1:8732` and port 18732 in the wallet instead.
+
+## Solo mining with Zecnero Datum
+
+Install **Zecnero Datum** once Zecnero Node has synced, which takes minutes while the chain is young. Open it, enter the address that should receive block rewards (`N1…` or `nu1…`), and point your miners at the stratum address it shows, e.g.:
+
+```sh
+./xmrig -a rx/zecnero2 -o umbrel.local:3339 -u rig1 -p x
+```
+
+The miner needs Zecnero's RandomX, such as [xmrig-zecnero](https://gitlab.com/zecnero/xmrig-zecnero). The user name only tells your miners apart. Rewards always go to the address entered in the app. Saving a new address restarts zecnerod, which takes a few seconds. Use a Zecnero Node for one payout address only.
+
+Each zecnerod release stops working by itself at a set block, about 105 days after it came out. Zecnero Node warns you 45 days ahead; install its updates before then.
 
 ## Controlling your Orange Pi miners with Dualminer Control
 
@@ -158,4 +179,4 @@ The index is rebuilt after the update. To keep the existing one instead, stop bo
 sudo mv ~/umbrel/app-data/dwarner-verus-electrum/data/electrumx ~/umbrel/app-data/dwarner-verus/data/electrumx
 ```
 
-This is a community package and is not maintained by the Verus Coin Foundation or Umbrel.
+This is a community package and is not maintained by the Verus Coin Foundation, the Zecnero project or Umbrel.

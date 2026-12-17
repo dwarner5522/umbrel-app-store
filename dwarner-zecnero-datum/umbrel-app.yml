@@ -1,0 +1,69 @@
+manifestVersion: 1
+id: dwarner-zecnero-datum
+storage:
+  dataRoot: data
+category: zecnero
+name: Zecnero Datum
+version: "1.0.0-1"
+tagline: Solo mine Zecnero with your own miners and node
+description: >-
+  Run your own stratum server for solo mining Zecnero (ZMR). Point your miners at your Umbrel and they work on block templates built by your own Zecnero Node.
+  When one of them finds a block, the whole miner's share of the reward is paid straight to your address. There is no pool and nobody takes a fee.
+
+
+  Enter the address that should be paid, either a mining address (N1…) or a unified address (nu1…), then connect your miners to the stratum address shown in the app.
+  It shows your miners, their hashrates and shares, how long a block takes on average at your hashrate, and the blocks you have found.
+
+
+  With an N1… address, every block template is checked to pay you before miners get work from it. A payout to a nu1… address is shielded and can't be read
+  from the template, so there the app checks that Zecnero Node is set to your address.
+
+
+  You need a miner with Zecnero's RandomX (rx/zecnero2), such as xmrig-zecnero.
+
+
+  Solo mining pays nothing until one of your miners finds a block. With little hashrate that can take a very long time.
+
+
+  The stratum server uses plain TCP on port 3339 on your local network, without encryption or login. Do not forward this port on your router.
+  Zecnero Node must be fully synced before mining starts.
+
+
+  This is a community package and is not maintained by the Zecnero project.
+releaseNotes: ""
+developer: dwarner5522
+website: https://zecnero.org
+dependencies:
+  - dwarner-zecnero
+repo: https://github.com/dwarner5522/umbrel-zecnero-datum
+support: https://github.com/dwarner5522/umbrel-zecnero-datum/issues
+port: 2126
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-zecnero-datum/HEAD/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "5s"
+    endpoint: "app:3000/api/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Hashrate"
+          text: "21.4"
+          subtext: "KH/s"
+        - title: "Miners"
+          text: "4"
+          subtext: "online"
+        - title: "Blocks found"
+          text: "1"
+          subtext: "blocks"
+        - title: "Time to block"
+          text: "12.5"
+          subtext: "hours"
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store

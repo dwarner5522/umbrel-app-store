@@ -1,0 +1,30 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dwarner-zecnero_app_1
+      APP_PORT: 3000
+
+  # zecnerod, the RPC gateway and the dashboard
+  app:
+    image: ghcr.io/dwarner5522/umbrel-zecnero:v1.0.0-1@sha256:02646922005741efeee71025104b5240cecf433a24f41d6ae9ba9957de727693
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    # zecnerod closes its database on shutdown
+    stop_grace_period: 2m
+    # these ports are exposed for external connections to the node (peers, and wallets and miners)
+    ports:
+      - "${APP_ZECNERO_P2P_PORT}:${APP_ZECNERO_P2P_PORT}"
+      - "${APP_ZECNERO_RPC_PORT}:${APP_ZECNERO_RPC_PORT}"
+    volumes:
+      - ${APP_DATA_DIR}/data/zecnero:/data # the blockchain, the peer list and the mining payout address
+    environment:
+      P2P_PORT: "${APP_ZECNERO_P2P_PORT}"
+      RPC_PORT: "${APP_ZECNERO_RPC_PORT}"
+      RPC_USER: "${APP_ZECNERO_RPC_USER}" # also shown in the RPC details
+      RPC_PASS: "${APP_ZECNERO_RPC_PASS}" # also shown in the RPC details
+
+      # CONNECTION DETAILS (shown to user in the app)
+      DEVICE_DOMAIN_NAME: "${DEVICE_DOMAIN_NAME}"
