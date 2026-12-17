@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: zecnero
 name: Zecnero Node
-version: "1.0.0-3"
+version: "1.0.0-4"
 tagline: Run your personal Zecnero node
 description: >-
   Run your own Zecnero (ZMR) full node, powered by zecnerod. It checks every block and transaction itself,
@@ -28,18 +28,15 @@ description: >-
   Each zecnerod release stops working by itself at a set block, about 105 days after it came out. The app warns you 45 days ahead; install updates before then.
 
 
-  This is a community package and is not maintained by the Zecnero project. zecnerod is built from the project's source code, without changes.
+  This is a community package and is not maintained by the Zecnero project. zecnerod is built from the project's source code with one small fix, which lets it start again after block 6,286.
 releaseNotes: >-
-  Clearer cookie file instructions for the desktop wallet.
+  Fixes "zecnerod stopped (exit code -6)".
 
 
-  - Step 1 now says to run the command in a terminal, and shows the one line the cookie file must contain, so you can also create the file yourself, for example on Windows.
+  - zecnerod 1.0.0 cannot start again once the blockchain is past block 6,286, because a startup check still compares Zecnero's chain with Zcash's. This version removes that comparison. Consensus rules are unchanged, and zecnerod still checks its stored data at every start.
 
 
-  - It explains the wallet's message "node rejected the cookie (401)": the file has something other than that line in it.
-
-
-  If your wallet is already connected, nothing changes for you. Your node restarts during the update and keeps its blockchain, settings and RPC password.
+  Your blockchain is not damaged. Do not delete it or reinstall the app: update, and the node continues where it stopped. Your settings and RPC password are kept.
 developer: Zecnero
 website: https://zecnero.org
 dependencies: []

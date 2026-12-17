@@ -8,7 +8,7 @@ services:
 
   # zecnerod, the RPC gateway and the dashboard
   app:
-    image: ghcr.io/dwarner5522/umbrel-zecnero:v1.0.0-3@sha256:5a088928b61feed05957786c76ebc7e5fac6d2028c08ec883cdc3f2790fc4204
+    image: ghcr.io/dwarner5522/umbrel-zecnero:v1.0.0-4@sha256:8ff4c177930b484ef89ff773b050177b286b786f1d32968ffdafd3841a80d2ff
     user: "1000:1000"
     init: true
     restart: on-failure
