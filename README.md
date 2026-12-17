@@ -57,7 +57,7 @@ The user name is free text and only tells your miners apart. Rewards always go t
 
 ## Connect the Zecnero desktop wallet
 
-The Zecnero wallet only accepts a node on the same computer, or an `https://` address with a publicly trusted certificate, so it can't use `umbrel.local` directly. An SSH tunnel solves that and encrypts the connection. Open Zecnero Node on your Umbrel and run the two commands it shows on your computer: one saves the node's login as a cookie file, the other opens the tunnel. Then choose **My own node** in the wallet's node settings, with port 8732 and that cookie file. The tunnel has to stay open while you use the wallet. If a Zecnero node already runs on your computer, port 8732 is taken: use `-L 18732:127.0.0.1:8732` and port 18732 in the wallet instead.
+The Zecnero wallet only accepts a node on the same computer, or an `https://` address with a publicly trusted certificate, so it can't use `umbrel.local` directly. An SSH tunnel solves that and encrypts the connection. Open Zecnero Node on your Umbrel and run the two commands it shows on your computer: one saves the node's login as a cookie file, the other opens the tunnel. The tunnel needs your SSH login: `umbrel` on umbrelOS, or your own account if you installed Umbrel on another Linux system, for example `orangepi`. Then choose **My own node** in the wallet's node settings, with port 8732 and that cookie file. The tunnel has to stay open while you use the wallet. If a Zecnero node already runs on your computer, port 8732 is taken: use `-L 18732:127.0.0.1:8732` and port 18732 in the wallet instead.
 
 ## Solo mining with Zecnero Datum
 
