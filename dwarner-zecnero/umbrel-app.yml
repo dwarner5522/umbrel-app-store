@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: zecnero
 name: Zecnero Node
-version: "1.0.0-2"
+version: "1.0.0-3"
 tagline: Run your personal Zecnero node
 description: >-
   Run your own Zecnero (ZMR) full node, powered by zecnerod. It checks every block and transaction itself,
@@ -30,19 +30,16 @@ description: >-
 
   This is a community package and is not maintained by the Zecnero project. zecnerod is built from the project's source code, without changes.
 releaseNotes: >-
-  Corrected instructions for connecting the desktop wallet.
+  Clearer cookie file instructions for the desktop wallet.
 
 
-  - You can now enter the SSH login name for the tunnel command. It is umbrel on umbrelOS; if you installed Umbrel on your own Linux system, such as an Orange Pi, it is your account there.
+  - Step 1 now says to run the command in a terminal, and shows the one line the cookie file must contain, so you can also create the file yourself, for example on Windows.
 
 
-  - The commands use the address you opened the app with, so they also work where umbrel.local does not.
+  - It explains the wallet's message "node rejected the cookie (401)": the file has something other than that line in it.
 
 
-  - The first command prints the cookie file path to enter in the wallet.
-
-
-  Your node restarts during the update and keeps its blockchain and settings.
+  If your wallet is already connected, nothing changes for you. Your node restarts during the update and keeps its blockchain, settings and RPC password.
 developer: Zecnero
 website: https://zecnero.org
 dependencies: []
