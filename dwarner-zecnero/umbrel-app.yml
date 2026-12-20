@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: zecnero
 name: Zecnero Node
-version: "1.0.0-4"
+version: "1.0.0-5"
 tagline: Run your personal Zecnero node
 description: >-
   Run your own Zecnero (ZMR) full node, powered by zecnerod. It checks every block and transaction itself,
@@ -28,15 +28,18 @@ description: >-
   Each zecnerod release stops working by itself at a set block, about 105 days after it came out. The app warns you 45 days ahead; install updates before then.
 
 
-  This is a community package and is not maintained by the Zecnero project. zecnerod is built from the project's source code with one small fix, which lets it start again after block 6,286.
+  This is a community package and is not maintained by the Zecnero project. zecnerod is built from the project's source code with two small fixes: one lets it start again after block 6,286, the other stops it keeping the CPU busy while a miner waits for work.
 releaseNotes: >-
-  Fixes "zecnerod stopped (exit code -6)".
+  Uses much less CPU when you solo mine to a unified (nu1…) address, and should use less memory.
 
 
-  - zecnerod 1.0.0 cannot start again once the blockchain is past block 6,286, because a startup check still compares Zecnero's chain with Zcash's. This version removes that comparison. Consensus rules are unchanged, and zecnerod still checks its stored data at every start.
+  - While the Zecnero Datum app waited for a new block, zecnerod 1.0.0 repeated the same calculation for the block reward every 5 seconds, which kept several CPU cores busy even with no miners connected. It now does it once for each block. Consensus rules are unchanged.
 
 
-  Your blockchain is not damaged. Do not delete it or reinstall the app: update, and the node continues where it stopped. Your settings and RPC password are kept.
+  - zecnerod now returns memory it has finished with more readily. Its memory use could grow to several gigabytes over a few days.
+
+
+  The node restarts during the update. Your blockchain, settings and RPC password are kept.
 developer: Zecnero
 website: https://zecnero.org
 dependencies: []
