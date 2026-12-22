@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: zecnero
 name: Zecnero Datum
-version: "1.0.0-1"
+version: "1.0.0-2"
 tagline: Solo mine Zecnero with your own miners and node
 description: >-
   Run your own stratum server for solo mining Zecnero (ZMR). Point your miners at your Umbrel and they work on block templates built by your own Zecnero Node.
@@ -30,7 +30,17 @@ description: >-
 
 
   This is a community package and is not maintained by the Zecnero project.
-releaseNotes: ""
+releaseNotes: >-
+  Keeps up when many miners log in at once. Fast miners could wait too long for an answer to their shares, disconnect and start over.
+
+
+  - Shares are checked about 6 times faster on an Orange Pi 5.
+
+
+  - New miners start at difficulty 20000 instead of 5000.
+
+
+  - A miner that reconnects keeps the difficulty it had, until the app restarts.
 developer: dwarner5522
 website: https://zecnero.org
 dependencies:

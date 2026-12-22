@@ -7,7 +7,7 @@ services:
       APP_PORT: 3000
 
   app:
-    image: ghcr.io/dwarner5522/umbrel-zecnero-datum:v1.0.0-1@sha256:5303aa56ec13a1f33a166377180d0d20c968026f5e579644bb4fcaa8dce4aa97
+    image: ghcr.io/dwarner5522/umbrel-zecnero-datum:v1.0.0-2@sha256:3a83b5a36fcd58f9f08f4724e66b29cd56ee0e5d6bb06860e14d7afc41f4eaf3
     user: "1000:1000"
     init: true
     restart: on-failure
