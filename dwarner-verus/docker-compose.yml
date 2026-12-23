@@ -44,7 +44,7 @@ services:
 
   # data/electrumx is created as root when this app is updated from a version without it
   electrum-init:
-    image: ghcr.io/dwarner5522/umbrel-verus-electrum:v1.8.6-5@sha256:5eaaecf4dd6eda88f883afd12163bb957a294d14e2fa33d31ef13f98f0f44990
+    image: ghcr.io/dwarner5522/umbrel-verus-electrum:v1.8.6-6@sha256:8dc03924f96566a9c2ea94ee4674178713d0403b3bbc614147cae37070d84abf
     user: "0:0"
     restart: "no"
     command: ["chown", "1000:1000", "/data"]
@@ -53,7 +53,7 @@ services:
 
   # ElectrumX, indexing the blockchain from verusd for lite wallets
   electrum:
-    image: ghcr.io/dwarner5522/umbrel-verus-electrum:v1.8.6-5@sha256:5eaaecf4dd6eda88f883afd12163bb957a294d14e2fa33d31ef13f98f0f44990
+    image: ghcr.io/dwarner5522/umbrel-verus-electrum:v1.8.6-6@sha256:8dc03924f96566a9c2ea94ee4674178713d0403b3bbc614147cae37070d84abf
     user: "1000:1000"
     init: true
     restart: on-failure

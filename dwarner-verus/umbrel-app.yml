@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: verus-coin
 name: Verus Node
-version: "1.3.0-6"
+version: "1.3.0-7"
 tagline: Run your personal Verus node, Electrum server and PBaaS chains
 description: >-
   Run your own Verus (VRSC) full node, powered by the official Verus daemon (verusd). Independently store and validate every Verus block and transaction,
@@ -38,20 +38,20 @@ description: >-
   This is a community package and is not maintained by the Verus Coin Foundation. It runs the unmodified official verusd release,
   and ElectrumX with Verus support from the Verus developers.
 releaseNotes: >-
-  Critical update to verusd v1.3.0-3, and a fix for the Electrum server.
+  Faster first index for the Electrum server on new installs.
 
 
-  Verus v1.3.0-3 prepares the cleanup of the Verus network and all PBaaS chains, which is now set for December 21, 2026 at 19:00 UTC.
-  Nodes need v1.3.0-1 or later by then to stay on the chain, and the Verus team asks that most nodes run v1.3.0-3 before then.
+  - The Electrum server now waits until your node has synced before it starts indexing. On a new install it used to start next to an empty node,
+  which left it indexing the whole blockchain in a much slower mode.
+
+  - The app shows the Electrum server as ready only when its index is close to your node's height. Before, it could say ready while still indexing.
 
 
-  - The Verus daemon is updated to v1.3.0-3, for VRSC and the PBaaS chains the app runs. It also loads much faster.
-
-  - The Electrum server no longer stops accepting wallets after about 45 days. If your wallet can't connect, this update fixes it.
+  Your node restarts during the update and keeps its blockchain, wallet and Electrum index. An index that is still being built carries on where it stopped.
 
 
-  Your node restarts during the update and keeps its blockchain, wallet and Electrum index. The Electrum server may first compact its index,
-  which can take a while; wallets can connect once the app shows it as ready.
+  If you are updating from 1.3.0-5 or earlier, this also brings verusd v1.3.0-3, which nodes need to stay on the Verus chain,
+  and the fix for the Electrum server stopping after about 45 days.
 developer: Verus Coin Foundation
 website: https://verus.io
 dependencies: []
