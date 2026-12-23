@@ -1,0 +1,38 @@
+manifestVersion: 1
+id: dwarner-drives
+storage:
+  dataRoot: data
+category: files
+name: Drive Manager
+version: "0.1.0"
+tagline: See how full, how busy and how healthy your Umbrel's drives are
+description: >-
+  Shows every drive in your Umbrel in one place: free space, how busy it is, how fast it answers, and which apps are using it right now.
+
+
+  It points out common reasons a drive is slow or at risk: one that is nearly full or always busy, a read-ahead setting that slows down databases,
+  a slow USB connection, missing TRIM support, USB resets, and read, write or file system errors in the system log.
+
+
+  It also measures how much space each app takes, and on which drive.
+
+
+  This version is read-only: it never changes your drives, settings or apps. To do its job, one part of it can read all files on your Umbrel;
+  that part has no network access and cannot write files. The page you see runs separately, without access to your files.
+
+
+  SMART health data is not read yet.
+releaseNotes: ""
+developer: dwarner5522
+website: https://github.com/dwarner5522/umbrel-app-store
+dependencies: []
+repo: https://github.com/dwarner5522/umbrel-app-store
+support: https://github.com/dwarner5522/umbrel-app-store/issues
+port: 2128
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-app-store/HEAD/dwarner-drives/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store

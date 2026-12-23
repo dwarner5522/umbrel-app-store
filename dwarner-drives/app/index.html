@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive Manager</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f5f5; --surface: #ffffff; --line: #e4e4e4; --track: #ebebeb;
+    --text: #191919; --muted: #666666; --series-1: #257de0; --series-2: #f47230;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #101010; --surface: #191919; --line: #2e2e2e; --track: #2c2c2c;
+      --text: #efefef; --muted: #9c9c9c; --series-1: #338ced; --series-2: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 17px; margin: 0; }
+  h3 { font-size: 16px; margin: 0; overflow-wrap: anywhere; }
+  p { margin: 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .top, .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+  .top { margin-bottom: 20px; }
+  .head { margin: 28px 0 10px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .notice { margin-bottom: 14px; }
+
+  .advice { list-style: none; margin: 0; padding: 0 16px; }
+  .advice li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 12px 0; }
+  .advice li + li { border-top: 1px solid var(--line); }
+  .advice svg { width: 20px; height: 20px; margin-top: 1px; }
+  .advice b { font-weight: 600; }
+
+  .drives { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+  .drive { display: grid; gap: 14px; align-content: start; }
+  .tags { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .meter-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 5px; }
+  .meter-row span:first-child { overflow-wrap: anywhere; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meter { height: 10px; background: var(--track); border-radius: 4px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .facts b { display: block; font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .facts span { color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 460px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 84px; overflow: visible; }
+  .chart .labels { display: flex; justify-content: space-between; }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--text); color: var(--surface);
+         font-size: 12.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; transform: translateX(-50%); }
+
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 13px; padding: 0 12px 8px 0; white-space: nowrap; }
+  td { padding: 9px 12px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  th.r, td.r { text-align: right; }
+  th:last-child, td:last-child { padding-right: 0; }
+  td .bar { height: 8px; margin-top: 6px; display: flex; gap: 2px; }
+  .bar i { display: block; height: 100%; min-width: 2px; }
+  .bar i:last-child { border-radius: 0 4px 4px 0; }
+  .narrow { display: none; }
+  @media (max-width: 560px) { .wide { display: none; } .narrow { display: block; } }
+  .c1 { background: var(--series-1); } .c2 { background: var(--series-2); }
+  .legend { display: flex; gap: 16px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+           border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Drive Manager</h1><p class="muted" id="updated">Read-only: nothing here changes your drives</p></div>
+  <p class="panel notice" id="notice" role="status">Reading your drives…</p>
+  <div id="content" hidden>
+    <div class="head" style="margin-top:0"><h2>Needs attention</h2></div>
+    <ul class="panel advice" id="advice"></ul>
+
+    <div class="head"><h2>Drives</h2></div>
+    <div class="drives" id="drives"></div>
+
+    <div class="head"><h2>Using the drives right now</h2>
+      <span class="legend muted"><span><i class="c1"></i>Read</span><span><i class="c2"></i>Written</span></span></div>
+    <div class="panel scroll" id="activity"></div>
+
+    <div class="head"><h2>Space per app</h2><span><span class="muted" id="measured"></span> <button id="rescan">Measure again</button></span></div>
+    <div class="panel scroll" id="sizes"></div>
+    <p class="muted" style="margin-top:14px">SMART health data is not read yet, so a drive without warnings here is not guaranteed to be healthy.</p>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id)
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const size = (n) => { let i = 0; while (n >= 999.5 && i < 4) { n /= 1000; i++ } return `${n >= 100 || i < 2 ? Math.round(n) : n.toFixed(1)} ${['B', 'kB', 'MB', 'GB', 'TB'][i]}` }
+const rate = (n) => n < 1000 ? '0' : `${size(n)}/s`
+const ms = (n) => n == null ? '–' : `${n < 10 ? n.toFixed(1) : Math.round(n)} ms`
+const clock = (t) => new Date(t * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
+const when = (t) => new Date(t * 1000).toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})
+const ICONS = {
+  critical: '<svg viewBox="0 0 20 20" role="img" aria-label="Critical"><circle cx="10" cy="10" r="9" fill="var(--critical)"/><path d="M7 7l6 6M13 7l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  warning: '<svg viewBox="0 0 20 20" role="img" aria-label="Warning"><path d="M10 1.5 19 18H1z" fill="var(--warning)" stroke="var(--warning)" stroke-linejoin="round"/><path d="M10 7.5v5M10 15.2v.1" stroke="#191919" stroke-width="2" stroke-linecap="round"/></svg>',
+  info: '<svg viewBox="0 0 20 20" role="img" aria-label="Good to know"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--muted)" stroke-width="2"/><path d="M10 9.5v4M10 6.3v.1" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg>',
+  good: '<svg viewBox="0 0 20 20" role="img" aria-label="Good"><circle cx="10" cy="10" r="9" fill="var(--good)"/><path d="M6 10.5l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+}
+let data = null
+const pointer = {}  // drive -> where the pointer is on its chart, 0 to 1
+
+const driveName = (id) => { const d = data.disks.find((d) => d.name === id); return d ? d.model || d.name : id || 'Unknown drive' }
+// two drives of the same model need telling apart
+const label = (id) => data.disks.filter((d) => driveName(d.name) === driveName(id)).length > 1 ? `${driveName(id)} (${id})` : driveName(id)
+
+function meter(fs) {
+  const used = 1 - fs.free / fs.size
+  return `<div><div class="meter-row"><span>${esc(fs.point)}</span><span class="num">${size(fs.free)} free of ${size(fs.size)}</span></div>
+    <div class="meter" role="img" aria-label="${Math.round(used * 100)}% used"><i style="width:${(used * 100).toFixed(1)}%"></i></div></div>`
+}
+
+const SPAN = 1800
+function chart(id) {
+  const points = data.history[id] || []
+  if (points.length < 2) return '<p class="muted">Collecting activity…</p>'
+  const end = points[points.length - 1].time
+  const x = (t) => 100 - (end - t) / SPAN * 100, y = (b) => 40 - b * 0.4
+  const line = points.map((p) => `${x(p.time).toFixed(2)},${y(p.busy).toFixed(2)}`).join(' ')
+  const grid = [0, 50, 100].map((v) => `<line x1="0" x2="100" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join('')
+  let hover = ''
+  if (pointer[id] != null) {
+    const target = end - SPAN * (1 - pointer[id])
+    const p = points.reduce((a, b) => Math.abs(b.time - target) < Math.abs(a.time - target) ? b : a)
+    const at = x(p.time)
+    hover = [`<line x1="${at}" x2="${at}" y1="0" y2="40" stroke="var(--muted)" vector-effect="non-scaling-stroke"/>`,
+      `<div class="tip" style="left:${Math.min(86, Math.max(14, at))}%">${clock(p.time)} · ${Math.round(p.busy)}% busy</div>`]
+  }
+  return `<div class="muted" style="margin-bottom:6px">Busy, last 30 minutes (0–100%)</div>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Busy now: ${Math.round(points[points.length - 1].busy)}%">${grid}
+      <polygon points="${x(points[0].time)},40 ${line} 100,40" fill="var(--series-1)" opacity=".1"/>
+      <polyline points="${line}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${hover[0] || ''}</svg>
+    ${hover[1] || ''}<div class="labels muted"><span>30 min ago</span><span>now</span></div>`
+}
+
+function drive(d) {
+  const a = data.activity[d.name] || {}
+  const tags = [d.bus + (d.usbMbps ? ` at ${d.usbMbps.toLocaleString()} Mbit/s` : ''), size(d.size), d.rotational ? 'Hard disk' : '',
+    d.temperature ? `${d.temperature} °C` : '', d.readAheadKb != null ? `Read-ahead ${d.readAheadKb >= 1024 ? Math.round(d.readAheadKb / 1024) + ' MB' : d.readAheadKb + ' KB'}` : '',
+    d.trim ? 'TRIM available' : 'No TRIM', d.name]
+  const fs = data.filesystems.filter((f) => f.disk === d.name)
+  return `<section class="panel drive">
+    <div><h3>${esc(driveName(d.name))}</h3><div class="tags muted">${tags.filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>
+    ${fs.length ? fs.map(meter).join('') : '<p class="muted">Not in use by the system</p>'}
+    <div class="facts">
+      <div><b class="num">${a.busy == null ? '–' : Math.round(a.busy) + '%'}</b><span>busy</span></div>
+      <div><b class="num">${ms(a.readMs)}</b><span>per read</span></div>
+      <div><b class="num">${ms(a.writeMs)}</b><span>per write</span></div>
+      <div><b class="num">${rate((a.read || 0) + (a.write || 0))}</b><span>traffic</span></div>
+    </div>
+    <div class="chart" data-drive="${esc(d.name)}">${chart(d.name)}</div></section>`
+}
+
+function activity() {
+  if (!data.appActivityAvailable) return '<p class="muted">This system doesn’t report drive use per app.</p>'
+  const rows = []
+  for (const d of data.disks) {
+    const total = data.activity[d.name]
+    if (!total) continue
+    const apps = data.appActivity.filter((r) => r.disk === d.name)
+    const rest = {app: null, disk: d.name, services: {}, read: total.read, write: total.write}
+    for (const r of apps) { rest.read -= r.read; rest.write -= r.write }
+    rest.read = Math.max(0, rest.read); rest.write = Math.max(0, rest.write)
+    rows.push(...apps, rest)
+  }
+  const shown = rows.filter((r) => r.read + r.write >= 10000).sort((a, b) => b.read + b.write - a.read - a.write).slice(0, 12)
+  if (!shown.length) return '<p class="muted">Hardly anything is being read or written.</p>'
+  const max = shown[0].read + shown[0].write
+  return `<table><thead><tr><th>App</th><th class="wide">Drive</th><th class="r">Read</th><th class="r">Written</th></tr></thead><tbody>${shown.map((r) => {
+    const services = Object.entries(r.services).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1])
+    const detail = services.length > 1 ? `<div class="muted">${services.filter((s) => s[1][0] + s[1][1] >= 1000).map(([n, v]) => `${esc(n)} ${rate(v[0] + v[1])}`).join(' · ')}</div>` : ''
+    return `<tr><td>${esc(r.app ? data.apps[r.app] || r.app : 'System and other')}<div class="muted narrow">${esc(label(r.disk))}</div>${detail}
+      <div class="bar">${r.read >= 1000 ? `<i class="c1" style="width:${r.read / max * 100}%"></i>` : ''}${r.write >= 1000 ? `<i class="c2" style="width:${r.write / max * 100}%"></i>` : ''}</div></td>
+      <td class="wide">${esc(label(r.disk))}</td><td class="r num">${rate(r.read)}</td><td class="r num">${rate(r.write)}</td></tr>`
+  }).join('')}</tbody></table>`
+}
+
+function sizes() {
+  const byDev = Object.fromEntries(data.filesystems.map((f) => [f.dev, f]))
+  const rows = Object.entries(data.sizes.apps).map(([id, v]) => ({id, unreadable: v.unreadable, total: Object.values(v.bytes).reduce((a, b) => a + b, 0),
+    drives: [...new Set(Object.entries(v.bytes).sort((a, b) => b[1] - a[1]).map(([dev]) => byDev[dev]?.disk ? label(byDev[dev].disk) : 'Other storage'))]}))
+    .sort((a, b) => b.total - a.total)
+  if (!rows.length) return `<p class="muted">${data.sizes.scanning ? 'Measuring your apps…' : 'No apps measured yet.'}</p>`
+  return `<table><thead><tr><th>App</th><th class="wide">Drive</th><th class="r">Size</th></tr></thead><tbody>${rows.map((r) =>
+    `<tr><td>${esc(data.apps[r.id] || r.id)}<div class="muted narrow">${esc(r.drives.join(', '))}</div>${r.unreadable ? `<div class="muted">${r.unreadable} items could not be read, so the real size is larger</div>` : ''}
+    <div class="bar"><i class="c1" style="width:${r.total / (rows[0].total || 1) * 100}%"></i></div></td>
+    <td class="wide">${esc(r.drives.join(', '))}</td><td class="r num">${size(r.total)}</td></tr>`).join('')}</tbody></table>`
+}
+
+function render() {
+  $('content').hidden = !data.ready
+  $('notice').hidden = data.ready && !data.stale
+  if (!data.ready) { $('notice').textContent = 'Waiting for the first readings from your drives…'; return }
+  if (data.stale) $('notice').textContent = `No new readings since ${when(data.time)}. If this doesn’t clear up, restart Drive Manager.`
+  $('updated').textContent = `Read-only: nothing here changes your drives · Updated ${clock(data.time)}`
+  const missing = data.logReadable ? '' : `<li>${ICONS.info}<div><b>The system log can’t be read</b><p class="muted">Drive errors and USB resets won’t show up here.</p></div></li>`
+  $('advice').innerHTML = (data.advice.map((a) => `<li>${ICONS[a.level]}<div><b>${esc(label(a.disk))}: ${esc(a.title.toLowerCase().replace(/usb|trim/g, (t) => t.toUpperCase()))}</b><p class="muted">${esc(a.text)}</p></div></li>`).join('')
+    || `<li>${ICONS.good}<div><b>No problems found</b><p class="muted">Speed is judged once five minutes of activity have been collected.</p></div></li>`) + missing
+  $('drives').innerHTML = data.disks.map(drive).join('')
+  $('activity').innerHTML = activity()
+  $('sizes').innerHTML = sizes()
+  $('measured').textContent = data.sizes.scanning ? `Measuring app ${data.sizes.progress}` : data.sizes.finished ? `Measured ${when(data.sizes.finished)}` : ''
+  $('rescan').disabled = data.sizes.scanning
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('api/state')
+    if (!response.ok) throw new Error(response.status)
+    data = await response.json()
+    render()
+  } catch (error) {
+    $('notice').hidden = false
+    $('notice').textContent = 'Can’t reach Drive Manager. Trying again…'
+  }
+}
+$('rescan').onclick = async () => {
+  $('rescan').disabled = true
+  $('measured').textContent = 'Starting…'
+  try { await fetch('api/rescan', {method: 'POST', headers: {'X-Drive-Manager': '1'}}) } catch { refresh() }
+}
+$('drives').addEventListener('pointermove', (e) => {
+  const box = e.target.closest('.chart')
+  for (const c of document.querySelectorAll('.chart')) {
+    const id = c.dataset.drive, r = c.getBoundingClientRect(), old = pointer[id]
+    pointer[id] = c === box ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : null
+    if (old !== pointer[id]) c.innerHTML = chart(id)
+  }
+})
+$('drives').addEventListener('pointerleave', () => { for (const c of document.querySelectorAll('.chart')) { pointer[c.dataset.drive] = null; c.innerHTML = chart(c.dataset.drive) } })
+refresh()
+setInterval(refresh, 5000)
+</script>
+</body>
+</html>
