@@ -1,0 +1,66 @@
+manifestVersion: 1
+id: dwarner-monero-datum
+storage:
+  dataRoot: data
+category: crypto
+name: Monero Datum
+version: "1.0.0-1"
+tagline: Solo mine Monero with your own miners and node
+description: >-
+  Run your own stratum server for solo mining Monero (XMR). Point your miners at your Umbrel and they work on block templates built by your own Monero Node.
+  When one of them finds a block, the whole reward and all its fees are paid straight to your address. There is no pool and nobody takes a fee.
+
+
+  Enter the primary address (4…) of a wallet you control, then connect your miners to the stratum address shown in the app.
+  It shows your miners, their hashrates and shares, how long a block takes on average at your hashrate, and the blocks you have found.
+  Monero can't mine to subaddresses (8…).
+
+
+  Any miner or mining proxy for Monero's RandomX (rx/0) works. Changing the payout address does not restart Monero Node.
+
+
+  Solo mining pays nothing until one of your miners finds a block. With the hashrate of a few computers that can take many years.
+
+
+  The stratum server uses plain TCP on port 3341 on your local network, without encryption or login. Do not forward this port on your router.
+  Monero Node must be fully synced before mining starts.
+
+
+  This is a community package and is not maintained by the Monero project.
+releaseNotes: ""
+developer: dwarner5522
+website: https://www.getmonero.org
+dependencies:
+  - monero
+repo: https://github.com/dwarner5522/umbrel-monero-datum
+support: https://github.com/dwarner5522/umbrel-monero-datum/issues
+port: 2130
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-monero-datum/HEAD/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "5s"
+    endpoint: "app:3000/api/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Hashrate"
+          text: "42.5"
+          subtext: "KH/s"
+        - title: "Miners"
+          text: "8"
+          subtext: "online"
+        - title: "Blocks found"
+          text: "1"
+          subtext: "blocks"
+        - title: "Time to block"
+          text: "4.6"
+          subtext: "years"
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store

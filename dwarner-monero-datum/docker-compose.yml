@@ -1,0 +1,31 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dwarner-monero-datum_app_1
+      APP_PORT: 3000
+
+  app:
+    image: ghcr.io/dwarner5522/umbrel-monero-datum:v1.0.0-1@sha256:7a7fd65d40b28b3e23f0d8afd3b19129711c7f2b04a4843006c0127dcbd6af01
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    # this port is exposed for miners connecting to the stratum server
+    ports:
+      - "${APP_MONERO_DATUM_STRATUM_PORT}:${APP_MONERO_DATUM_STRATUM_PORT}"
+    volumes:
+      - ${APP_DATA_DIR}/data/datum:/data # payout address and the blocks found
+    environment:
+      # MONERO NODE (from the official Monero Node app)
+      NODE_HOST: "${APP_MONERO_NODE_IP}"
+      NODE_RPC_PORT: "${APP_MONERO_RPC_PORT}"
+      NODE_RPC_USER: "${APP_MONERO_RPC_USER}"
+      NODE_RPC_PASS: "${APP_MONERO_RPC_PASS}"
+
+      # STRATUM SERVER
+      STRATUM_PORT: "${APP_MONERO_DATUM_STRATUM_PORT}"
+
+      # CONNECTION DETAILS (shown to user in the app)
+      DEVICE_DOMAIN_NAME: "${DEVICE_DOMAIN_NAME}"
