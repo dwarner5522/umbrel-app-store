@@ -35,7 +35,7 @@ The apps are written to work on current umbrelOS and on Umbrel 0.5.4. On 0.5.4 t
 | 8733 | Zecnero P2P. Forward it on your router to accept incoming peers. |
 | 8732 | Zecnero Node RPC (plain HTTP, needs the user name and password), for wallets, miners and other software on your network. Do not forward it. |
 | 3339 | Zecnero Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
-| 3341 | Monero Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
+| 3361 | Monero Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
 | 2119 | Umbrel MCP Server's MCP endpoint (plain HTTP, needs the access token), for AI agents on your network. Do not forward it. |
 | 1090 (UDP) | LLARP router node. Forward it on your router so other relays can reach your Umbrel. Not needed in client mode. |
 | 1091 (UDP) | XMR LLARP Snode relay. Forward it on your router. |

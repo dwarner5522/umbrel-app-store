@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Monero Datum
-version: "1.0.0-1"
+version: "1.0.0-2"
 tagline: Solo mine Monero with your own miners and node
 description: >-
   Run your own stratum server for solo mining Monero (XMR). Point your miners at your Umbrel and they work on block templates built by your own Monero Node.
@@ -22,12 +22,13 @@ description: >-
   Solo mining pays nothing until one of your miners finds a block. With the hashrate of a few computers that can take many years.
 
 
-  The stratum server uses plain TCP on port 3341 on your local network, without encryption or login. Do not forward this port on your router.
+  The stratum server uses plain TCP on port 3361 on your local network, without encryption or login. Do not forward this port on your router.
   Monero Node must be fully synced before mining starts.
 
 
   This is a community package and is not maintained by the Monero project.
-releaseNotes: ""
+releaseNotes: >-
+  Miners now connect to port 3361. The old port, 3341, is used by the XMR LLARP Snode app, and the two could not run together.
 developer: dwarner5522
 website: https://www.getmonero.org
 dependencies:
