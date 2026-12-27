@@ -1,0 +1,21 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dwarner-hash-tunnel_app_1
+      APP_PORT: 3000
+
+  # No published ports: miners come in through playit.gg, over a connection the app opens itself
+  app:
+    image: ghcr.io/dwarner5522/umbrel-hash-xmr-verus:v1.0.0-1@sha256:2cb62885e813de5688cb0ccc12938c837286f894cda50b364a0dfc2c14d0cd9f
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 15s
+    volumes:
+      - ${APP_DATA_DIR}/data/tunnel:/data # the playit.gg key and the proxy addresses
+    environment:
+      # Used until other addresses are saved in the app
+      VERUS_PROXY: "10.0.0.50:8888"
+      XMRIG_PROXY: "10.0.0.50:8889"

@@ -1,0 +1,65 @@
+manifestVersion: 1
+id: dwarner-hash-tunnel
+storage:
+  dataRoot: data
+category: mining
+name: Hash Tunnel
+version: "1.0.0-1"
+tagline: Point rented hashrate at your own Verus and Monero proxies
+description: >-
+  Gives the Verus Proxy and XMRig-Proxy on your home network a public address, so hashrate you rent can mine through them.
+  The connections come in through a playit.gg tunnel. You don't open a port on your router, and it works behind double NAT or CGNAT.
+
+
+  Open the app, connect your playit.gg account by approving a link, and copy the address and port it shows for each proxy into the rental site.
+  Each tunnel can be switched on and off, and its proxy can be on any machine your Umbrel can reach.
+
+
+  The app regularly connects to each public address from the outside and tells you whether the tunnel or the proxy is at fault when something is wrong.
+  It also shows how many rigs are connected and how many of their shares were accepted.
+
+
+  You need a playit.gg account with a Premium plan, as plain TCP tunnels are a paid feature there, and a running Verus Proxy or XMRig-Proxy.
+  Your proxy's own configuration decides which wallet is paid.
+
+
+  Anyone who knows a public address can connect to that proxy, and mining traffic passes through playit.gg without encryption. Switch a tunnel off when you aren't renting.
+
+
+  This is a community package and is not maintained by playit.gg. It was inspired by HashGG.
+releaseNotes: "First release."
+developer: dwarner5522
+website: https://github.com/dwarner5522/umbrel-hash-xmr-verus
+dependencies: []
+repo: https://github.com/dwarner5522/umbrel-hash-xmr-verus
+support: https://github.com/dwarner5522/umbrel-hash-xmr-verus/issues
+port: 2132
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-hash-xmr-verus/HEAD/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "10s"
+    endpoint: "app:3000/api/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Verus"
+          text: "3"
+          subtext: "rigs"
+        - title: "Verus tunnel"
+          text: "Ready"
+          subtext: ""
+        - title: "Monero"
+          text: "1"
+          subtext: "rigs"
+        - title: "Monero tunnel"
+          text: "Ready"
+          subtext: ""
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store
