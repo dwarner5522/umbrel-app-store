@@ -1,0 +1,20 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dwarner-hash-rental_app_1
+      APP_PORT: 3000
+
+  app:
+    image: ghcr.io/dwarner5522/umbrel-hash-rental:v1.0.0-1@sha256:c7aae227d73cd24ce1afc09cd14944705aca6d795173fac7067d3be9ce45528d
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    # an order in flight gets time to be recorded
+    stop_grace_period: 60s
+    volumes:
+      - ${APP_DATA_DIR}/data/rental:/data # settings, history and the MiningRigRentals key
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD}
+      HASH_TUNNEL_URL: "http://dwarner-hash-tunnel_app_1:3000"

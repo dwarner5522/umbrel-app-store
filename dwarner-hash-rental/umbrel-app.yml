@@ -1,0 +1,66 @@
+manifestVersion: 1
+id: dwarner-hash-rental
+storage:
+  dataRoot: data
+category: mining
+name: Hash Rental
+version: "1.0.0-1"
+tagline: Rent Monero and Verus hashrate for your own proxies
+description: >-
+  Rents RandomX hashrate for Monero and VerusHash hashrate for Verus on MiningRigRentals, and points it at your own proxies through the Hash Tunnel app.
+
+
+  Fill in two of hashrate, time and budget, and the app works out the third from the rigs available right now.
+  It picks the cheapest rigs that meet your price and reliability settings, orders them, and shows what each one delivers.
+  If you like, it keeps going: rigs that end early or deliver too little are replaced until the time or the budget runs out.
+
+
+  The app starts in rehearsal, where nothing is spent. Once you go live, it spends real Bitcoin from your MiningRigRentals balance.
+  Every order is checked against your budget, your limits and your balance, and the app first makes sure that the public address hands out work.
+
+
+  You need the Hash Tunnel app on the same Umbrel, connected and ready, and a MiningRigRentals account with a Bitcoin balance and an API key that may rent.
+  MiningRigRentals adds a 3% fee. Rentals can't be cancelled once they are paid, and mining with rented hashrate can cost more than it earns.
+
+
+  Log in with the password shown under "Show default credentials".
+
+
+  This is a community package and is not maintained by MiningRigRentals. It was inspired by PickHash.
+releaseNotes: "First release."
+developer: dwarner5522
+website: https://github.com/dwarner5522/umbrel-hash-rental
+dependencies: []
+repo: https://github.com/dwarner5522/umbrel-hash-rental
+support: https://github.com/dwarner5522/umbrel-hash-rental/issues
+port: 2134
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-hash-rental/HEAD/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "30s"
+    endpoint: "app:3000/api/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Session"
+          text: "Monero"
+          subtext: "renting"
+        - title: "Rigs"
+          text: "4"
+          subtext: "rented"
+        - title: "Hashrate"
+          text: "100"
+          subtext: "kH/s"
+        - title: "Spent"
+          text: "3,467"
+          subtext: "sats"
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store
