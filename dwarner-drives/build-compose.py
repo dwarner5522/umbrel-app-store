@@ -4,6 +4,11 @@
 umbrelOS only copies umbrel-app.yml and docker-compose.yml into an installed
 app when it updates, so code in app/ would stay at the first installed
 version. Edit the files in app/, then run this script.
+
+The code travels as environment variables, which each container writes to a small
+in-memory /app when it starts. Compose `configs` with `content` would be neater,
+but umbrelOS 0.5.4 uses docker-compose 1.29, which rejects them. Volumes must be
+plain "source:target" strings: umbrelOS 1.4 to 1.7 fails to install anything else.
 """
 import os
 
@@ -16,7 +21,7 @@ def block(path):
         text = f.read()
     # compose would read $NAME as a variable, so $ is written as $$
     text = text.replace("$", "$$")
-    return "\n".join(("      " + line) if line else "" for line in text.rstrip("\n").split("\n"))
+    return "\n".join(("        " + line) if line else "" for line in text.rstrip("\n").split("\n"))
 
 
 out = f"""version: "3.7"
@@ -41,17 +46,21 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    command: ["python", "-u", "/app/server.py"]
-    configs:
-      - source: server_py
-        target: /app/server.py
-      - source: index_html
-        target: /app/index.html
+    command:
+      - sh
+      - -c
+      - printf '%s\\n' "$$SERVER_PY" > /app/server.py && printf '%s\\n' "$$INDEX_HTML" > /app/index.html && unset SERVER_PY INDEX_HTML && exec python -u /app/server.py
+    tmpfs:
+      - /app:size=1m,mode=1777
     volumes:
       - ${{APP_DATA_DIR}}/data/state:/data # the measured sizes and the socket the collector connects to
     environment:
       PORT: "8080"
       DATA_DIR: /data
+      SERVER_PY: |
+{block("server.py")}
+      INDEX_HTML: |
+{block("index.html")}
 
   # Reads the drives. It can read every file on the host, so it has no network,
   # and it gives up root at startup (see drop_privileges in collector.py).
@@ -74,33 +83,21 @@ services:
       - no-new-privileges:true
     depends_on:
       - app
-    command: ["python", "-u", "/app/collector.py"]
-    configs:
-      - source: collector_py
-        target: /app/collector.py
+    command:
+      - sh
+      - -c
+      - printf '%s\\n' "$$COLLECTOR_PY" > /app/collector.py && unset COLLECTOR_PY && exec python -u /app/collector.py
+    tmpfs:
+      - /app:size=1m,mode=1777
     volumes:
       - ${{APP_DATA_DIR}}/data/state:/link:ro
-      - type: bind
-        source: /
-        target: /host
-        read_only: true
-        bind:
-          propagation: rslave # drives plugged in later show up too
+      - /:/host:ro,rslave # rslave: drives plugged in later show up too
     environment:
       HOST_ROOT: /host
       APP_DATA_DIR: ${{APP_DATA_DIR}}
       SOCKET_PATH: /link/collector.sock
-
-configs:
-  server_py:
-    content: |
-{block("server.py")}
-  collector_py:
-    content: |
+      COLLECTOR_PY: |
 {block("collector.py")}
-  index_html:
-    content: |
-{block("index.html")}
 """
 with open(os.path.join(HERE, "docker-compose.yml"), "w") as f:
     f.write(out)

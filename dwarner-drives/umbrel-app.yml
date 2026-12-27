@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: files
 name: Drive Manager
-version: "0.1.0"
+version: "0.1.1"
 tagline: See how full, how busy and how healthy your Umbrel's drives are
 description: >-
   Shows every drive in your Umbrel in one place: free space, how busy it is, how fast it answers, and which apps are using it right now.
@@ -22,7 +22,8 @@ description: >-
 
 
   SMART health data is not read yet.
-releaseNotes: ""
+releaseNotes: >-
+  Fixes the app not installing on umbrelOS 0.5.4 and on umbrelOS 1.4 to 1.7.
 developer: dwarner5522
 website: https://github.com/dwarner5522/umbrel-app-store
 dependencies: []
