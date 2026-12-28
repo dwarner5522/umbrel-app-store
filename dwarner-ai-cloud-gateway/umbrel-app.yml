@@ -1,0 +1,66 @@
+manifestVersion: 1
+id: dwarner-ai-cloud-gateway
+storage:
+  dataRoot: data
+category: ai
+name: Local AI Cloud Compute Gateway
+version: "1.0.0-1"
+tagline: Your own AI first, paid cloud models only when it needs them
+description: >-
+  Sits between your AI programs and your local AI, such as Qwen4 35B-A3B in Ollama. Your local AI answers first.
+  When a request is too long for it, or it can't be reached, a cloud model you chose can step in.
+
+
+  Compare the price per million tokens at Pearl Research, Runpod, OpenRouter, DeepInfra, Novita and Chutes, and pick the one you want.
+  You can also use your own Runpod endpoint or any other OpenAI-compatible service. You need an account and an API key there, and pay the service directly.
+
+
+  One switch turns the cloud off: no AI program can use it through this app then, and answers under way are cut. Your local AI keeps working.
+  The gateway starts switched off, with spending limits of $1 in 24 hours and $10 in 30 days that you can change.
+
+
+  Each AI program gets its own access key, and you decide for each whether it may use the cloud.
+  Programs connect at http://umbrel.local:2137, with the OpenAI-style API or Ollama's own. Do not forward this port on your router.
+
+
+  The app doesn't run an AI itself. You need Ollama or another AI server that your Umbrel can reach. Whatever goes to the cloud is read by the service you chose.
+
+
+  Log in with the password shown under "Show default credentials".
+releaseNotes: "First release."
+developer: dwarner5522
+website: https://github.com/dwarner5522/umbrel-ai-cloud-gateway
+dependencies: []
+repo: https://github.com/dwarner5522/umbrel-ai-cloud-gateway
+support: https://github.com/dwarner5522/umbrel-ai-cloud-gateway/issues
+port: 2136
+gallery: []
+path: ""
+icon: https://raw.githubusercontent.com/dwarner5522/umbrel-ai-cloud-gateway/HEAD/icon.svg
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "30s"
+    endpoint: "app:3000/api/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Cloud"
+          text: "On"
+          subtext: "Pearl Research"
+        - title: "Spent"
+          text: "$0.12"
+          subtext: "24 hours"
+        - title: "Local"
+          text: "148"
+          subtext: "requests"
+        - title: "Cloud"
+          text: "6"
+          subtext: "requests"
+submitter: dwarner5522
+submission: https://github.com/dwarner5522/umbrel-app-store

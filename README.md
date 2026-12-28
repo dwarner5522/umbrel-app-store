@@ -1,6 +1,6 @@
 # dwarner5522 App Store for umbrelOS
 
-A community app store for [umbrelOS](https://umbrel.com) with thirteen apps. The first two are listed under **Verus Coin**, the next two under **Zecnero**, then **Monero Datum** under **Crypto**, three under **Mining**, one each under **Bitcoin** and **Developer**, two under **Networking**, and the last under **Files**:
+A community app store for [umbrelOS](https://umbrel.com) with fourteen apps. The first two are listed under **Verus Coin**, the next two under **Zecnero**, then **Monero Datum** under **Crypto**, three under **Mining**, one each under **Bitcoin** and **Developer**, two under **Networking**, one under **Files**, and the last under **AI**:
 
 - **Verus Node** (`dwarner-verus`) – a Verus (VRSC) full node running the official `verusd`, together with an Electrum server for lite wallets such as Verus Desktop. One dashboard shows sync progress, peers, the Electrum index and the connection details. It runs two images: [dwarner5522/umbrel-verus](https://github.com/dwarner5522/umbrel-verus) (node and dashboard) and [dwarner5522/umbrel-verus-electrum](https://github.com/dwarner5522/umbrel-verus-electrum) (ElectrumX).
 
@@ -16,6 +16,7 @@ A community app store for [umbrelOS](https://umbrel.com) with thirteen apps. The
 - **LLARP** (`dwarner-llarp`) – runs llarpd, the daemon of [LLARP](https://github.com/majestrate/llarp) (a stakeless fork of Lokinet), with a control page. By default the Umbrel is a router node that relays traffic for the network and has a `.snode` address; a switch makes it a client node with a `.loki` address that leads other LLARP users to your Umbrel's login page. The image is built from [dwarner5522/llarp-control](https://github.com/dwarner5522/llarp-control). See [Running LLARP](#running-llarp).
 - **XMR LLARP Snode** (`dwarner-xmr-llarp-snode`) – an XMR LLARP service node: an LLARP relay plus a node of the snode ledger, which records registrations, Monero stakes and payouts. It has no wallet: the operator registers, stakes and gets paid from the XMR LLARP Wallet, by pasting in the registration line the app makes. It needs the Monero Node app and can run next to LLARP. It can also run a mining gateway (off until you turn it on), so XMR LLARP Clients pay for access by mining Monero through it. A development release, on a test ledger. The image is built from [dwarner5522/xmr-llarp-snode](https://github.com/dwarner5522/xmr-llarp-snode).
 - **Drive Manager** (`dwarner-drives`) – a read-only dashboard for the drives in your Umbrel: free space, how busy and how fast each drive is, which apps are using it, how much space each app takes, and warnings about common causes of slow or failing drives. An early version, not yet tested on every umbrelOS version. The part that reads your files has no network access and cannot write files. Its code is in this repository, in `dwarner-drives/app`, and runs on the stock `python` image.
+- **Local AI Cloud Compute Gateway** (`dwarner-ai-cloud-gateway`) – sits between your AI programs and your local AI, such as Ollama, and lets a paid cloud model step in when a request is too long for it or it can't be reached. It compares token prices at Pearl Research, Runpod, OpenRouter, DeepInfra, Novita and Chutes, has spending limits, and one switch that turns the cloud off. It needs an AI server your Umbrel can reach and an account at the service you choose. The image is built from [dwarner5522/umbrel-ai-cloud-gateway](https://github.com/dwarner5522/umbrel-ai-cloud-gateway).
 
 The apps are written to work on current umbrelOS and on Umbrel 0.5.4. On 0.5.4 the home screen widgets are not shown and the Electrum server's memory ceiling is not applied.
 
@@ -39,6 +40,7 @@ The apps are written to work on current umbrelOS and on Umbrel 0.5.4. On 0.5.4 t
 | 3339 | Zecnero Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
 | 3361 | Monero Datum stratum server (plain TCP), for miners on your network. Do not forward it. |
 | 2119 | Umbrel MCP Server's MCP endpoint (plain HTTP, needs the access token), for AI agents on your network. Do not forward it. |
+| 2137 | Local AI Cloud Compute Gateway (plain HTTP, needs an access key), for AI programs on your network. Do not forward it. |
 | 1090 (UDP) | LLARP router node. Forward it on your router so other relays can reach your Umbrel. Not needed in client mode. |
 | 1091 (UDP) | XMR LLARP Snode relay. Forward it on your router. |
 | 26666 | XMR LLARP Snode ledger P2P. Forward it on your router. |

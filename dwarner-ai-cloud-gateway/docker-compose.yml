@@ -1,0 +1,22 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dwarner-ai-cloud-gateway_app_1
+      APP_PORT: 3000
+
+  app:
+    image: ghcr.io/dwarner5522/umbrel-ai-cloud-gateway:v1.0.0-1@sha256:d2dadc9fc080e080416c7c92756669238b8ecc6dfa0c1237c3d35651a6ce0aac
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 10s
+    # for AI programs on your network; every request needs an access key from the app
+    ports:
+      - "2137:3001"
+    volumes:
+      - ${APP_DATA_DIR}/data/gateway:/data # settings, usage and the API keys
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD}
+      PUBLIC_API_PORT: "2137"
